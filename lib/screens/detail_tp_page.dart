@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/tp.dart';
 import 'etapes_tp_page.dart';
+import 'preuves_tp_page.dart';
 
 class DetailTpPage extends StatefulWidget {
   final Tp tp;
@@ -45,6 +46,15 @@ class _DetailTpPageState extends State<DetailTpPage> {
           FilledButton(
             onPressed: _voirEtapes,
             child: const Text('Voir les étapes'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => PreuvesTpPage(tp: tp)),
+              );
+            },
+            child: const Text('Voir les preuves'),
           ),
         ],
       ),

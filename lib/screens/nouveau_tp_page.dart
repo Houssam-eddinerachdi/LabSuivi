@@ -38,6 +38,7 @@ class _NouveauTpPageState extends State<NouveauTpPage> {
         echeance: _echeance,
         statut: widget.tp?.statut ?? 'À faire',
         etapes: widget.tp?.etapes ?? const {},
+        preuves: widget.tp?.preuves ?? const [],
       ),
     );
   }
