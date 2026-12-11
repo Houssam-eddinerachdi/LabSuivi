@@ -15,7 +15,7 @@ class _NouveauTpPageState extends State<NouveauTpPage> {
   final _formKey = GlobalKey<FormState>();
   String _nom = '';
   String _cours = '';
-  String _echeance = '';
+  DateTime? _dateEcheance;
 
   String? _champObligatoire(String? valeur) {
     if (valeur == null || valeur.trim().isEmpty) {
@@ -35,7 +35,7 @@ class _NouveauTpPageState extends State<NouveauTpPage> {
       Tp(
         nom: _nom,
         cours: _cours,
-        echeance: _echeance,
+        dateEcheance: _dateEcheance!,
         statut: widget.tp?.statut ?? 'À faire',
         etapes: widget.tp?.etapes ?? const {},
         preuves: widget.tp?.preuves ?? const [],
@@ -66,14 +66,38 @@ class _NouveauTpPageState extends State<NouveauTpPage> {
               validator: _champObligatoire,
               onSaved: (valeur) => _cours = valeur!.trim(),
             ),
-            TextFormField(
-              initialValue: tp?.echeance,
-              decoration: const InputDecoration(
-                labelText: 'Échéance',
-                hintText: 'Ex. 15 déc.',
-              ),
-              validator: _champObligatoire,
-              onSaved: (valeur) => _echeance = valeur!.trim(),
+            const SizedBox(height: 8),
+            FormField<DateTime>(
+              initialValue: tp?.dateEcheance,
+              validator: (date) {
+                if (date == null) return 'Choisis une échéance.';
+                return null;
+              },
+              onSaved: (date) => _dateEcheance = date,
+              builder: (champ) {
+                final date = champ.value;
+                final libelle = date == null
+                    ? 'Choisir une date'
+                    : MaterialLocalizations.of(context).formatCompactDate(date);
+
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Échéance'),
+                  subtitle: Text(champ.errorText ?? libelle),
+                  trailing: const Icon(Icons.calendar_today),
+                  onTap: () async {
+                    final dateChoisie = await showDatePicker(
+                      context: context,
+                      initialDate: date ?? DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2100, 12, 31),
+                    );
+
+                    if (!champ.mounted || dateChoisie == null) return;
+                    champ.didChange(dateChoisie);
+                  },
+                );
+              },
             ),
             const SizedBox(height: 24),
             FilledButton(

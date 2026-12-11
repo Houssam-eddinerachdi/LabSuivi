@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'models/tp.dart';
+import 'screens/agenda_page.dart';
 import 'screens/nouveau_tp_page.dart';
 import 'screens/travaux_page.dart';
 
@@ -34,7 +35,7 @@ class _AccueilPageState extends State<AccueilPage> {
     Tp(
       nom: 'TP OSPF',
       cours: 'Réseaux',
-      echeance: '10 déc.',
+      dateEcheance: DateTime(2026, 12, 10),
       statut: 'En cours',
       etapes: {
         'Configurer les adresses IP': true,
@@ -46,7 +47,7 @@ class _AccueilPageState extends State<AccueilPage> {
     Tp(
       nom: 'Inventaire GLPI',
       cours: 'Systèmes',
-      echeance: '12 déc.',
+      dateEcheance: DateTime(2026, 12, 12),
       etapes: {
         'Créer un équipement': false,
         'Remplir sa fiche': false,
@@ -75,8 +76,19 @@ class _AccueilPageState extends State<AccueilPage> {
     setState(() {});
   }
 
+  Future<void> _ouvrirAgenda() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => AgendaPage(travaux: _travaux)),
+    );
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
+    final travauxRecents = _travaux.reversed.take(2).toList().reversed;
+
     return Scaffold(
       appBar: AppBar(title: const Text('LabSuivi')),
       body: Center(
@@ -91,7 +103,7 @@ class _AccueilPageState extends State<AccueilPage> {
               ),
               const SizedBox(height: 12),
               if (_travaux.isEmpty) const Text('Aucun TP pour le moment.'),
-              for (final tp in _travaux.reversed.take(2).toList().reversed)
+              for (final tp in travauxRecents)
                 Card(
                   child: ListTile(
                     title: Text(tp.nom),
@@ -110,6 +122,11 @@ class _AccueilPageState extends State<AccueilPage> {
               OutlinedButton(
                 onPressed: _ajouterTp,
                 child: const Text('Ajouter un TP'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _ouvrirAgenda,
+                child: const Text('Agenda'),
               ),
             ],
           ),
