@@ -1,27 +1,31 @@
 import 'package:flutter/material.dart';
 
+import '../models/tp.dart';
+
 class TravauxPage extends StatelessWidget {
-  const TravauxPage({super.key});
+  final List<Tp> travaux;
+
+  const TravauxPage({super.key, required this.travaux});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Travaux')),
-      body: ListView(
+      body: ListView.builder(
         padding: const EdgeInsets.all(24),
-        children: const [
-          Card(
+        itemCount: travaux.length,
+        itemBuilder: (context, index) {
+          final tp = travaux[index];
+
+          return Card(
             child: ListTile(
-              title: Text('TP OSPF'),
-              subtitle: Text('Réseaux · Échéance 10 déc. · En cours'),
+              title: Text(tp.nom),
+              subtitle: Text(
+                '${tp.cours} · Échéance ${tp.echeance} · ${tp.statut}',
+              ),
             ),
-          ),
-          Card(
-            child: ListTile(
-              title: Text('Inventaire GLPI'),
-              subtitle: Text('Systèmes · Échéance 12 déc. · À faire'),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
