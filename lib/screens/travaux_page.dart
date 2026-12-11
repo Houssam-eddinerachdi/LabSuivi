@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/tp.dart';
+import 'detail_tp_page.dart';
 
 class TravauxPage extends StatelessWidget {
   final List<Tp> travaux;
@@ -23,6 +24,12 @@ class TravauxPage extends StatelessWidget {
               subtitle: Text(
                 '${tp.cours} · Échéance ${tp.echeance} · ${tp.statut}',
               ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => DetailTpPage(tp: tp)));
+              },
             ),
           );
         },
