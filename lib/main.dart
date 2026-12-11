@@ -31,13 +31,28 @@ class AccueilPage extends StatefulWidget {
 
 class _AccueilPageState extends State<AccueilPage> {
   final List<Tp> _travaux = [
-    const Tp(
+    Tp(
       nom: 'TP OSPF',
       cours: 'Réseaux',
       echeance: '10 déc.',
       statut: 'En cours',
+      etapes: {
+        'Configurer les adresses IP': true,
+        'Vérifier les interfaces': true,
+        'Activer OSPF': false,
+        'Tester la connectivité': false,
+      },
     ),
-    const Tp(nom: 'Inventaire GLPI', cours: 'Systèmes', echeance: '12 déc.'),
+    Tp(
+      nom: 'Inventaire GLPI',
+      cours: 'Systèmes',
+      echeance: '12 déc.',
+      etapes: {
+        'Créer un équipement': false,
+        'Remplir sa fiche': false,
+        'Vérifier l’inventaire': false,
+      },
+    ),
   ];
 
   Future<void> _ajouterTp() async {
@@ -51,6 +66,15 @@ class _AccueilPageState extends State<AccueilPage> {
     });
   }
 
+  Future<void> _consulterTravaux() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => TravauxPage(travaux: _travaux)),
+    );
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,31 +86,24 @@ class _AccueilPageState extends State<AccueilPage> {
             padding: const EdgeInsets.all(24),
             children: [
               Text(
-                'Cette semaine',
+                'Travaux récents',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
-              const Card(
-                child: ListTile(
-                  title: Text('TP OSPF'),
-                  subtitle: Text('Réseaux · Échéance 10 déc. · 2/4'),
+              if (_travaux.isEmpty) const Text('Aucun TP pour le moment.'),
+              for (final tp in _travaux.reversed.take(2).toList().reversed)
+                Card(
+                  child: ListTile(
+                    title: Text(tp.nom),
+                    subtitle: Text(
+                      '${tp.cours} · Échéance ${tp.echeance}'
+                      ' · ${tp.nombreEtapesFaites}/${tp.etapes.length}',
+                    ),
+                  ),
                 ),
-              ),
-              const Card(
-                child: ListTile(
-                  title: Text('Inventaire GLPI'),
-                  subtitle: Text('Systèmes · Échéance 12 déc. · 0/3'),
-                ),
-              ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => TravauxPage(travaux: _travaux),
-                    ),
-                  );
-                },
+                onPressed: _consulterTravaux,
                 child: const Text('Consulter les travaux'),
               ),
               const SizedBox(height: 8),
