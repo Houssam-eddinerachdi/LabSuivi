@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/tp.dart';
 import 'detail_tp_page.dart';
+import 'nouveau_tp_page.dart';
 
 class TravauxPage extends StatefulWidget {
   final List<Tp> travaux;
@@ -13,6 +14,17 @@ class TravauxPage extends StatefulWidget {
 }
 
 class _TravauxPageState extends State<TravauxPage> {
+  Future<void> _modifierTp(int index, Tp tp) async {
+    final tpModifie = await Navigator.of(context)
+        .push<Tp>(MaterialPageRoute(builder: (_) => NouveauTpPage(tp: tp)));
+
+    if (!mounted || tpModifie == null) return;
+
+    setState(() {
+      widget.travaux[index] = tpModifie;
+    });
+  }
+
   Future<void> _supprimerTp(Tp tp) async {
     final confirmation = await showDialog<bool>(
       context: context,
@@ -57,10 +69,20 @@ class _TravauxPageState extends State<TravauxPage> {
                     subtitle: Text(
                       '${tp.cours} · Échéance ${tp.echeance} · ${tp.statut}',
                     ),
-                    trailing: IconButton(
-                      tooltip: 'Supprimer ${tp.nom}',
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _supprimerTp(tp),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Modifier ${tp.nom}',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _modifierTp(index, tp),
+                        ),
+                        IconButton(
+                          tooltip: 'Supprimer ${tp.nom}',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _supprimerTp(tp),
+                        ),
+                      ],
                     ),
                     onTap: () {
                       Navigator.of(context).push(

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/tp.dart';
 
 class NouveauTpPage extends StatefulWidget {
-  const NouveauTpPage({super.key});
+  final Tp? tp;
+
+  const NouveauTpPage({super.key, this.tp});
 
   @override
   State<NouveauTpPage> createState() => _NouveauTpPageState();
@@ -27,29 +29,43 @@ class _NouveauTpPageState extends State<NouveauTpPage> {
     if (!formulaire.validate()) return;
 
     formulaire.save();
-    Navigator.pop(context, Tp(nom: _nom, cours: _cours, echeance: _echeance));
+
+    Navigator.pop(
+      context,
+      Tp(
+        nom: _nom,
+        cours: _cours,
+        echeance: _echeance,
+        statut: widget.tp?.statut ?? 'À faire',
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final tp = widget.tp;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau TP')),
+      appBar: AppBar(title: Text(tp == null ? 'Nouveau TP' : 'Modifier le TP')),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             TextFormField(
+              initialValue: tp?.nom,
               decoration: const InputDecoration(labelText: 'Nom du TP'),
               validator: _champObligatoire,
               onSaved: (valeur) => _nom = valeur!.trim(),
             ),
             TextFormField(
+              initialValue: tp?.cours,
               decoration: const InputDecoration(labelText: 'Cours'),
               validator: _champObligatoire,
               onSaved: (valeur) => _cours = valeur!.trim(),
             ),
             TextFormField(
+              initialValue: tp?.echeance,
               decoration: const InputDecoration(
                 labelText: 'Échéance',
                 hintText: 'Ex. 15 déc.',
