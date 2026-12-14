@@ -51,6 +51,14 @@ class _TravauxPageState extends State<TravauxPage> {
     });
   }
 
+  Future<void> _ouvrirDetail(Tp tp) async {
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => DetailTpPage(tp: tp)));
+
+    if (!mounted) return;
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,11 +92,7 @@ class _TravauxPageState extends State<TravauxPage> {
                         ),
                       ],
                     ),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => DetailTpPage(tp: tp)),
-                      );
-                    },
+                    onTap: () => _ouvrirDetail(tp),
                   ),
                 );
               },

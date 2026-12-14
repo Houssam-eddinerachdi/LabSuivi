@@ -36,7 +36,6 @@ class _AccueilPageState extends State<AccueilPage> {
       nom: 'TP OSPF',
       cours: 'Réseaux',
       dateEcheance: DateTime(2026, 12, 10),
-      statut: 'En cours',
       etapes: {
         'Configurer les adresses IP': true,
         'Vérifier les interfaces': true,
