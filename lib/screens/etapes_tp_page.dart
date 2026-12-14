@@ -12,6 +12,25 @@ class EtapesTpPage extends StatefulWidget {
 }
 
 class _EtapesTpPageState extends State<EtapesTpPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _nomEtape = TextEditingController();
+
+  @override
+  void dispose() {
+    _nomEtape.dispose();
+    super.dispose();
+  }
+
+  void _ajouterEtape() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final nom = _nomEtape.text.trim();
+    setState(() {
+      widget.tp.etapes[nom] = false;
+    });
+    _nomEtape.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final tp = widget.tp;
@@ -35,6 +54,28 @@ class _EtapesTpPageState extends State<EtapesTpPage> {
                 });
               },
             ),
+          const SizedBox(height: 24),
+          Form(
+            key: _formKey,
+            child: TextFormField(
+              controller: _nomEtape,
+              decoration: const InputDecoration(labelText: 'Nouvelle étape'),
+              validator: (valeur) {
+                final nom = (valeur ?? '').trim();
+                if (nom.isEmpty) return 'Écris le nom de l’étape.';
+                if (tp.etapes.containsKey(nom)) {
+                  return 'Cette étape existe déjà.';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) => _ajouterEtape(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _ajouterEtape,
+            child: const Text('Ajouter une étape'),
+          ),
         ],
       ),
     );
